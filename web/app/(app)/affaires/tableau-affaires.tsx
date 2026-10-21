@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { startTransition, useActionState, useMemo, useState } from "react";
 import type { Affaire } from "@/lib/donnees";
 import { dateHeure, eur } from "@/lib/format";
 import { Etiquette } from "@/components/ui";
+import { SelecteurDate } from "@/components/selecteur-date";
 import { enregistrerDateFin, enregistrerPrevision, type Retour } from "./actions";
 
 // La date de fin appartient à l'affaire (Airtable) : toujours modifiable. La prévision est propre à
@@ -105,24 +106,28 @@ function Message({ etat }: { etat: Retour }) {
   return <div className={`mt-1 text-[11px] font-semibold ${etat.ok ? "text-vert" : "text-rouge"}`}>{etat.message}</div>;
 }
 
+// Date de fin : calendrier ; la date choisie est enregistrée aussitôt dans Airtable
 function FormDateFin({ affaire, aRemplir }: { affaire: Affaire; aRemplir: boolean }) {
   const [etat, action, enCours] = useActionState(enregistrerDateFin, null);
+  const [valeur, setValeur] = useState(affaire.date_fin_estimee);
+  function choisir(iso: string) {
+    setValeur(iso);
+    const donnees = new FormData();
+    donnees.set("record_id", affaire.record_id);
+    donnees.set("date_fin", iso);
+    startTransition(() => action(donnees));
+  }
   return (
-    <form action={action} className="flex items-center gap-1">
-      <input type="hidden" name="record_id" value={affaire.record_id} />
-      <input
-        type="date"
-        name="date_fin"
-        required
-        defaultValue={affaire.date_fin_estimee ?? ""}
-        className={`champ w-[135px] ${aRemplir && !affaire.date_fin_estimee ? "champ-a-remplir" : ""}`}
-        aria-label={`Date de fin estimée de ${affaire.clef}`}
+    <div>
+      <SelecteurDate
+        valeur={valeur}
+        onChoisir={choisir}
+        aRemplir={aRemplir}
+        enCours={enCours}
+        libelle={`Date de fin estimée de ${affaire.clef}`}
       />
-      <button type="submit" className="bouton-secondaire px-2 py-1 text-[12px]" disabled={enCours}>
-        {enCours ? "…" : "OK"}
-      </button>
       <Message etat={etat} />
-    </form>
+    </div>
   );
 }
 

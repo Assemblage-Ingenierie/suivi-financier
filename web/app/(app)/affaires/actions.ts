@@ -5,14 +5,11 @@ import { exigerAssocie } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { exerciceChoisi } from "@/lib/exercice";
 import { secret } from "@/lib/secrets";
+import { BASE_ID, CHAMP_DATE_FIN, TABLE_AFFAIRE } from "@/lib/airtable";
 
 export type Retour = { ok: boolean; message: string } | null;
 
-// Airtable, base Assemblage : table « Affaire », champ date « Estim. date fin » (identifiants stables,
-// insensibles aux renommages). Doc : https://airtable.com/developers/web/api/update-record
-const BASE_ID = "app7d0qSY8L7om0Ke";
-const TABLE_AFFAIRE = "tblOT9d8lAnOS50wK";
-const CHAMP_DATE_FIN = "fld3D56ymGRvrjsQy";
+// Écriture : https://airtable.com/developers/web/api/update-record
 const RECORD_ID = /^rec[A-Za-z0-9]{14}$/;
 
 async function affaireConnue(recordId: string) {

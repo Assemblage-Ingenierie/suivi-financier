@@ -3,6 +3,7 @@ import { exerciceChoisi } from "@/lib/exercice";
 import { qualite, table, type LigneQualite } from "@/lib/donnees";
 import { dateHeure, eur } from "@/lib/format";
 import { EnTete, Gravite } from "@/components/ui";
+import { verifierJetonEcriture } from "@/lib/airtable";
 
 type Sync = {
   id: number; source: string; ressource: string; debut: string; fin: string | null; statut: string;
@@ -26,12 +27,13 @@ const ancre = (categorie: string) =>
 
 export default async function Qualite() {
   const { exercice, dateArrete, enCours } = await exerciceChoisi();
-  const [alertes, journal, rafraichissements] = await Promise.all([
+  const [alertes, journal, rafraichissements, jeton] = await Promise.all([
     qualite(exercice, dateArrete),
     table<Sync>("fin_sync_log", "id, source, ressource, debut, fin, statut, nb_recus, nb_enregistres, avertissements, erreur", (q) =>
       q.order("id", { ascending: false }).limit(200),
     ),
     table<Rafraichissement>("fin_rafraichissements", "nom, fait_le, nb_lignes"),
+    verifierJetonEcriture(),
   ]);
 
   const categories = new Map<string, LigneQualite[]>();
@@ -121,6 +123,10 @@ export default async function Qualite() {
       ))}
 
       <h2>Synchronisations</h2>
+      <p className="mb-2 flex items-center gap-2 text-[13px]">
+        <span className={`inline-block h-2 w-2 rounded-full ${jeton.ok ? "bg-vert" : "bg-rouge"}`} />
+        Écriture des dates de fin dans Airtable : {jeton.message}
+      </p>
       <p className="legende mb-2">
         Evoliz, Payfit et Airtable sont lus chaque nuit (2 h – 2 h 30). Dernier recalcul des mouvements :{" "}
         {dateHeure(mouvements?.fait_le)} ({mouvements?.nb_lignes ?? 0} mouvements).
