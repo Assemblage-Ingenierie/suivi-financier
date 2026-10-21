@@ -4,7 +4,7 @@ import { eur, jours, keur, num, pct } from "@/lib/format";
 import { EnTete, Tuile } from "@/components/ui";
 
 export default async function Indicateurs() {
-  const { exercice, dateArrete } = await exerciceChoisi();
+  const { exercice, dateArrete, enCours } = await exerciceChoisi();
   const [treso, pm, carnetLignes, delais] = await Promise.all([
     tresorerie(exercice, dateArrete),
     pointMort(exercice, dateArrete),
@@ -19,8 +19,8 @@ export default async function Indicateurs() {
     carnetLignes.reduce((s, c) => s + (num(c[champ]) ?? 0), 0);
 
   return (
-    <div className="mx-auto max-w-[960px]">
-      <EnTete titre="Indicateurs" exercice={exercice} dateArrete={dateArrete} />
+    <div className="mx-auto max-w-[1100px]">
+      <EnTete titre="Indicateurs" exercice={exercice} dateArrete={dateArrete} clos={!enCours} />
 
       <h2>Trésorerie prévisionnelle</h2>
       <div className="defilement">

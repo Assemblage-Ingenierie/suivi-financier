@@ -8,7 +8,7 @@ import { Cascade, type Etape } from "@/components/cascade";
 import { TableauResultat } from "./tableau-resultat";
 
 export default async function TableauDeBord() {
-  const { exercice, dateArrete } = await exerciceChoisi();
+  const { exercice, dateArrete, enCours } = await exerciceChoisi();
   const [lignes, treso, pm, carnetLignes, n1, aff, alertes] = await Promise.all([
     resultat(exercice, dateArrete),
     tresorerie(exercice, dateArrete),
@@ -42,28 +42,30 @@ export default async function TableauDeBord() {
     { libelle: "Résultat exceptionnel", montant: v(110) },
     { libelle: "Impôt sur les sociétés", montant: -v(120) },
     { libelle: "Résultat net", montant: v(130), solde: true },
-  ].filter((e) => e.solde || Math.abs(e.montant) >= 1);
+  ].filter((e) => e.solde || Math.abs(e.montant) >= Math.max(1, 0.002 * Math.abs(v(10)))); // postes négligeables masqués
 
   return (
-    <div className="mx-auto max-w-[960px]">
-      <EnTete titre="Tableau de bord" exercice={exercice} dateArrete={dateArrete} />
+    <div className="mx-auto max-w-[1100px]">
+      <EnTete titre="Tableau de bord" exercice={exercice} dateArrete={dateArrete} clos={!enCours} />
 
       {(aCompleter.length > 0 || bloquants > 0) && (
-        <div className="encadre-alerte mb-6">
-          <strong>Prévision incomplète.</strong>{" "}
-          {aCompleter.length > 0 && (
-            <>
-              {keur(nonProjete)} de reste à facturer sur {aCompleter.length} affaire(s) active(s) ne sont pas projetés
-              (pas de date de fin ni de prévision) : le résultat projeté est sous-estimé d&apos;autant.{" "}
-              <Link href="/affaires" className="font-semibold text-rouge underline">Compléter les affaires</Link>
-              {bloquants > 0 && " · "}
-            </>
-          )}
-          {bloquants > 0 && (
-            <Link href="/qualite" className="font-semibold text-rouge underline">
-              {bloquants} point(s) bloquant(s) dans la qualité des données
-            </Link>
-          )}
+        <div className="encadre-alerte mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="min-w-[260px] flex-1">
+            <div className="font-semibold text-violet">Prévision incomplète : le résultat ci-dessous est sous-estimé</div>
+            {aCompleter.length > 0 && (
+              <div className="text-[13px] text-noir70">
+                {aCompleter.length} affaires actives, soit {keur(nonProjete)} restant à facturer, n&apos;ont ni date de fin ni prévision.
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {aCompleter.length > 0 && (
+              <Link href="/affaires" className="bouton">Compléter les affaires</Link>
+            )}
+            {bloquants > 0 && (
+              <Link href="/qualite" className="bouton-secondaire">Voir les {bloquants} points bloquants</Link>
+            )}
+          </div>
         </div>
       )}
 
@@ -98,7 +100,7 @@ export default async function TableauDeBord() {
         <Tuile
           libelle="Impôt sur les sociétés"
           valeur={eur(v(120))}
-          precision={ligne(lignes, 120)?.commentaire ?? undefined}
+          precision={v(100) <= 0 ? "aucun impôt : résultat avant impôt négatif" : "calculé sur le résultat projeté (taux dans les paramètres)"}
         />
       </div>
 

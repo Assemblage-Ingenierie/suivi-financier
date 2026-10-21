@@ -24,13 +24,18 @@ export function Navigation({ alertes }: { alertes: number }) {
           <Link
             key={l.href}
             href={l.href}
-            className={`whitespace-nowrap border-l-[3px] px-5 py-2.5 text-[14px] text-white hover:bg-white/10 md:py-3 ${
-              actif ? "border-rouge bg-white/10 font-semibold" : "border-transparent"
+            aria-current={actif ? "page" : undefined}
+            className={`flex items-center justify-between whitespace-nowrap border-l-[3px] px-5 py-2.5 text-[14px] md:py-3 ${
+              actif
+                ? "border-rouge bg-white/10 font-semibold text-white"
+                : "border-transparent text-white/85 hover:bg-white/5 hover:text-white"
             }`}
           >
             {l.libelle}
             {l.href === "/qualite" && alertes > 0 && (
-              <span className="ml-2 rounded-full bg-rouge px-1.5 py-0.5 text-[11px] font-semibold">{alertes}</span>
+              <span className="ml-2 rounded-full bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold text-white" title="points bloquants">
+                {alertes}
+              </span>
             )}
           </Link>
         );

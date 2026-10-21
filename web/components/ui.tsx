@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { date } from "@/lib/format";
 
-export function EnTete({ titre, exercice, dateArrete, children }: {
-  titre: string; exercice: string; dateArrete: string; children?: ReactNode;
+export function EnTete({ titre, exercice, dateArrete, clos = false, children }: {
+  titre: string; exercice: string; dateArrete: string; clos?: boolean; children?: ReactNode;
 }) {
   return (
     <div className="mb-6">
       <h1>{titre}</h1>
       <p className="text-noir70">
-        Exercice {exercice} · données au {date(dateArrete)}
+        Exercice {exercice}
+        {clos ? " (clos)" : ""} · données au {date(dateArrete)}
       </p>
       {children}
     </div>
@@ -28,10 +29,21 @@ export function Tuile({ libelle, valeur, precision, principal = false }: {
   );
 }
 
+// États : une pastille de couleur et un libellé (jamais la couleur seule). Rouge = bloquant, orange = à vérifier.
 export function Gravite({ niveau }: { niveau: "bloquant" | "important" }) {
-  return niveau === "bloquant" ? (
-    <span className="whitespace-nowrap rounded bg-rouge px-1.5 py-0.5 text-[11px] font-semibold text-white">● Bloquant</span>
-  ) : (
-    <span className="whitespace-nowrap rounded bg-rouge-clair px-1.5 py-0.5 text-[11px] font-semibold text-black">○ À vérifier</span>
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px]">
+      <span className={`inline-block h-2 w-2 rounded-full ${niveau === "bloquant" ? "bg-rouge" : "bg-orange"}`} />
+      {niveau === "bloquant" ? "Bloquant" : "À vérifier"}
+    </span>
+  );
+}
+
+// Étiquette discrète (« À compléter », « À valider ») : fond orange clair, texte foncé
+export function Etiquette({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-block whitespace-nowrap rounded bg-orange-clair px-1.5 py-0.5 text-[11px] font-semibold text-orange">
+      {children}
+    </span>
   );
 }

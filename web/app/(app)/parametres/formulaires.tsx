@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
+import { Etiquette } from "@/components/ui";
 import { ajouterHypothese, enregistrerEtalement, enregistrerParametre, type Retour } from "./actions";
 
 function Message({ etat }: { etat: Retour }) {
   if (!etat) return null;
-  return <span className={`text-[11px] ${etat.ok ? "text-vert" : "font-semibold text-rouge"}`}>{etat.message}</span>;
+  return <span className={`text-[11px] font-semibold ${etat.ok ? "text-vert" : "text-rouge"}`}>{etat.message}</span>;
 }
 
 export type ParametreSaisi = {
@@ -19,12 +20,12 @@ export function LigneParametre({ p }: { p: ParametreSaisi }) {
   const aValider = p.valeur === null || /^à saisir|reprise par défaut/i.test(p.commentaire ?? "");
   return (
     <tr>
-      <td className={aValider ? "bg-rouge-clair" : ""}>
-        <div>{p.libelle}</div>
-        <div className="text-[11px] text-noir70">
-          {p.cle}
-          {p.compte_fec && <> · compte {p.compte_fec}</>}
+      <td>
+        <div className="flex flex-wrap items-center gap-2">
+          {p.libelle}
+          {aValider && <Etiquette>{p.valeur === null ? "À saisir" : "À valider"}</Etiquette>}
         </div>
+        {p.compte_fec && <div className="text-[11px] text-noir70" title={p.cle}>compte {p.compte_fec}</div>}
       </td>
       <td colSpan={2}>
         <form action={action} className="flex flex-wrap items-center gap-2">

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-/* Charte graphique Assemblage ingénierie */
+/* Charte graphique Assemblage ingénierie. Le rouge est réservé aux accents (logo, lien actif,
+   bouton principal, alertes bloquantes) ; les titres et tableaux sont en violet et gris. */
 :root {
   --ai-rouge: #e30513;
   --ai-violet: #30323e;
@@ -8,12 +9,13 @@
   --ai-rouge-clair: #f9e1e3;
   --ai-gris-tres-clair: #f2f2f2;
   --ai-noir70: #4d4d4d;
-  --ai-bordure: #cccccc;
+  --ai-bordure: #dfe4e8;
   --ai-vert: #1d7a46;
   --ai-orange: #b45309;
+  --ai-orange-clair: #fdf1e3;
 
   --ai-header-height: 72px;
-  --ai-sidebar-width: 200px;
+  --ai-sidebar-width: 220px;
 }
 
 @theme inline {
@@ -26,139 +28,167 @@
   --color-bordure: var(--ai-bordure);
   --color-vert: var(--ai-vert);
   --color-orange: var(--ai-orange);
+  --color-orange-clair: var(--ai-orange-clair);
   --font-sans: var(--font-open-sans), "Open Sans", sans-serif;
 }
 
-body {
-  background: #ffffff;
-  color: #000000;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.45;
+/* Styles de base dans la couche « base » : les classes utilitaires (text-white…) gardent la priorité */
+@layer base {
+  body {
+    background: #ffffff;
+    color: #1f2028;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  h1 {
+    color: var(--ai-violet);
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    color: var(--ai-violet);
+    font-weight: 600;
+    font-size: 18px;
+    margin: 32px 0 10px;
+  }
+
+  h3 {
+    color: var(--ai-violet);
+    font-weight: 600;
+    font-size: 15px;
+    margin: 18px 0 8px;
+  }
 }
 
-h1 {
-  color: var(--ai-rouge);
-  font-weight: 700;
-  font-size: 26px;
-  line-height: 1.2;
-  margin-bottom: 4px;
-}
+@layer components {
+  /* Tableaux : en-tête gris clair, lignes séparées par un filet, totaux en gris */
+  .tableau {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .tableau th {
+    background: var(--ai-gris-tres-clair);
+    color: var(--ai-violet);
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--ai-gris);
+    white-space: nowrap;
+  }
+  .tableau td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--ai-bordure);
+    vertical-align: top;
+  }
+  .tableau tbody tr:hover td {
+    background: #fafafa;
+  }
+  .tableau tr.total td {
+    background: var(--ai-gris-tres-clair);
+    border-top: 2px solid var(--ai-violet);
+    font-weight: 700;
+  }
+  .tableau tr.sous-total td {
+    font-weight: 600;
+  }
+  .tableau tr.groupe td {
+    background: var(--ai-gris-tres-clair);
+    color: var(--ai-violet);
+    font-weight: 600;
+  }
+  .tableau tr.detail td:first-child {
+    padding-left: 26px;
+    color: var(--ai-noir70);
+  }
+  .tableau .nombre {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tableau th.nombre {
+    text-align: right;
+  }
+  .defilement {
+    overflow-x: auto;
+  }
 
-h2 {
-  font-weight: 600;
-  font-size: 18px;
-  margin: 28px 0 10px;
-}
+  .legende {
+    font-size: 12px;
+    color: var(--ai-noir70);
+  }
 
-h3 {
-  font-weight: 600;
-  font-size: 15px;
-  margin: 18px 0 8px;
-}
+  /* Encadrés (charte §4.7) */
+  .encadre-info {
+    background: var(--ai-gris-tres-clair);
+    border-left: 3px solid var(--ai-gris);
+    padding: 12px 16px;
+  }
+  .encadre-alerte {
+    background: #ffffff;
+    border: 1px solid var(--ai-gris);
+    border-left: 4px solid var(--ai-rouge);
+    padding: 12px 16px;
+  }
 
-a {
-  color: inherit;
-}
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ai-rouge);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .bouton:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .bouton-secondaire {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #c9ced3;
+    background: #ffffff;
+    color: var(--ai-violet);
+    border-radius: 4px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .bouton-secondaire:hover {
+    background: var(--ai-gris-tres-clair);
+  }
+  .lien {
+    color: var(--ai-violet);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .lien:hover {
+    color: var(--ai-rouge);
+  }
 
-/* Tableaux : en-tête rouge, lignes alternées, totaux en rouge clair */
-.tableau {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-.tableau th {
-  background: var(--ai-rouge);
-  color: #ffffff;
-  font-weight: 600;
-  text-align: left;
-  padding: 6px 8px;
-  border: 0.5px solid var(--ai-bordure);
-  white-space: nowrap;
-}
-.tableau td {
-  padding: 5px 8px;
-  border: 0.5px solid var(--ai-bordure);
-  vertical-align: top;
-}
-.tableau tbody tr:nth-child(even) {
-  background: var(--ai-gris-tres-clair);
-}
-.tableau tr.total td {
-  background: var(--ai-rouge-clair);
-  font-weight: 700;
-}
-.tableau tr.sous-total td {
-  font-weight: 600;
-}
-.tableau tr.detail td:first-child {
-  padding-left: 22px;
-  color: var(--ai-noir70);
-}
-.tableau .nombre {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.tableau th.nombre {
-  text-align: right;
-}
-.defilement {
-  overflow-x: auto;
-}
-
-.legende {
-  font-size: 12px;
-  font-style: italic;
-  color: var(--ai-noir70);
-}
-
-/* Encadrés (charte §4.7) */
-.encadre-info {
-  background: var(--ai-gris-tres-clair);
-  border-left: 3px solid var(--ai-gris);
-  padding: 10px 14px;
-}
-.encadre-alerte {
-  background: var(--ai-rouge-clair);
-  border-left: 3px solid var(--ai-rouge);
-  padding: 10px 14px;
-}
-
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--ai-rouge);
-  color: #ffffff;
-  font-weight: 600;
-  border-radius: 4px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.bouton:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.bouton-secondaire {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--ai-bordure);
-  background: #ffffff;
-  border-radius: 4px;
-  padding: 5px 10px;
-  cursor: pointer;
-}
-
-.champ {
-  border: 1px solid var(--ai-bordure);
-  border-radius: 4px;
-  padding: 4px 6px;
-  background: #ffffff;
-  font-size: 13px;
-}
-.champ:focus {
-  outline: 2px solid var(--ai-rouge);
-  outline-offset: -1px;
+  .champ {
+    border: 1px solid #c9ced3;
+    border-radius: 4px;
+    padding: 4px 6px;
+    background: #ffffff;
+    font-size: 13px;
+  }
+  .champ:focus {
+    outline: 2px solid var(--ai-violet);
+    outline-offset: -1px;
+  }
+  /* Champ à remplir : seul le champ est signalé, pas toute la colonne */
+  .champ-a-remplir {
+    border-color: var(--ai-orange);
+    background: var(--ai-orange-clair);
+  }
 }

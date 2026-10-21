@@ -6,7 +6,7 @@ import { libelleAgregat, ordreAgregat } from "@/lib/libelles";
 import { TableauResultat } from "../tableau-resultat";
 
 export default async function CompteDeResultat() {
-  const { exercice, dateArrete } = await exerciceChoisi();
+  const { exercice, dateArrete, enCours } = await exerciceChoisi();
   const [lignes, detail] = await Promise.all([resultat(exercice, dateArrete), resultatDetail(exercice, dateArrete)]);
 
   const groupes = new Map<string, LigneDetail[]>();
@@ -15,8 +15,8 @@ export default async function CompteDeResultat() {
   const somme = (liste: LigneDetail[], f: (l: LigneDetail) => number) => liste.reduce((s, l) => s + f(l), 0);
 
   return (
-    <div className="mx-auto max-w-[960px]">
-      <EnTete titre="Compte de résultat" exercice={exercice} dateArrete={dateArrete} />
+    <div className="mx-auto max-w-[1100px]">
+      <EnTete titre="Compte de résultat" exercice={exercice} dateArrete={dateArrete} clos={!enCours} />
       <TableauResultat lignes={lignes} />
 
       <h2>Détail par compte</h2>
@@ -38,13 +38,13 @@ export default async function CompteDeResultat() {
           </thead>
           {[...groupes.entries()].sort(([a], [b]) => ordreAgregat(a, b)).map(([agregat, comptes]) => (
             <tbody key={agregat}>
-              <tr className="sous-total">
-                <td colSpan={2} className="bg-rouge-clair">{libelleAgregat(agregat)}</td>
-                <td className="nombre bg-rouge-clair">{eur(somme(comptes, (l) => num(l.realise) ?? 0))}</td>
-                <td className="nombre bg-rouge-clair">{eur(somme(comptes, (l) => num(l.projete) ?? 0))}</td>
-                <td className="nombre bg-rouge-clair">{eur(somme(comptes, (l) => num(l.parametre) ?? 0))}</td>
-                <td className="nombre bg-rouge-clair">{eur(somme(comptes, total))}</td>
-                <td className="bg-rouge-clair" />
+              <tr className="groupe">
+                <td colSpan={2}>{libelleAgregat(agregat)}</td>
+                <td className="nombre">{eur(somme(comptes, (l) => num(l.realise) ?? 0))}</td>
+                <td className="nombre">{eur(somme(comptes, (l) => num(l.projete) ?? 0))}</td>
+                <td className="nombre">{eur(somme(comptes, (l) => num(l.parametre) ?? 0))}</td>
+                <td className="nombre">{eur(somme(comptes, total))}</td>
+                <td />
               </tr>
               {comptes.map((c) => (
                 <tr key={c.compte}>

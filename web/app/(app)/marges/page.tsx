@@ -6,7 +6,7 @@ import { EnTete } from "@/components/ui";
 type Parametre = { cle: string; valeur: string | null; commentaire: string | null };
 
 export default async function Marges() {
-  const { exercice, dateArrete } = await exerciceChoisi();
+  const { exercice, dateArrete, enCours } = await exerciceChoisi();
   const [lignes, params] = await Promise.all([
     marges(exercice, dateArrete),
     table<Parametre>("fin_parametres", "cle, valeur, commentaire", (q) => q.eq("exercice", exercice).like("cle", "cout_journalier%")),
@@ -21,7 +21,7 @@ export default async function Marges() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <EnTete titre="Marges par affaire" exercice={exercice} dateArrete={dateArrete}>
+      <EnTete titre="Marges par affaire" exercice={exercice} dateArrete={dateArrete} clos={!enCours}>
         <p className="encadre-info mt-4 text-[13px]">
           Marge = honoraires facturés sur l&apos;exercice − jours passés × coût journalier ({eur(coutGlobal?.valeur)} par jour
           {coutGlobal?.commentaire?.startsWith("À SAISIR") && <strong> : valeur à valider dans les paramètres</strong>}). Le temps vient

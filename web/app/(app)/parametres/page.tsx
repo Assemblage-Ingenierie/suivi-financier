@@ -22,7 +22,7 @@ const SECTIONS: { titre: string; cles: (cle: string) => boolean }[] = [
 ];
 
 export default async function Parametres() {
-  const { exercice, dateArrete } = await exerciceChoisi();
+  const { exercice, dateArrete, enCours } = await exerciceChoisi();
   const { debut, fin } = bornes(exercice);
   const [params, hypotheses, etalements, alertes] = await Promise.all([
     table<ParametreSaisi>("fin_parametres", "cle, libelle, valeur, unite, commentaire, compte_fec", (q) => q.eq("exercice", exercice).order("cle")),
@@ -46,11 +46,11 @@ export default async function Parametres() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <EnTete titre="Paramètres" exercice={exercice} dateArrete={dateArrete}>
+      <EnTete titre="Paramètres" exercice={exercice} dateArrete={dateArrete} clos={!enCours}>
         <p className="encadre-info mt-4 text-[13px]">
           Ces valeurs complètent ce que les sources ne connaissent pas (écritures de clôture, accord d&apos;intéressement…). Les
-          lignes sur fond rose sont à saisir ou reprises par défaut de l&apos;exercice précédent : <strong>enregistrer vaut
-          validation</strong>. Les taux se saisissent en pourcentage.
+          valeurs marquées « À saisir » ou « À valider » sont manquantes ou reprises de l&apos;exercice précédent :{" "}
+          <strong>enregistrer vaut validation</strong>. Les taux se saisissent en pourcentage.
         </p>
       </EnTete>
 
@@ -113,7 +113,7 @@ export default async function Parametres() {
                   <td>
                     <form action={supprimerHypothese}>
                       <input type="hidden" name="id" value={h.id} />
-                      <button type="submit" className="text-[12px] text-rouge underline">Supprimer</button>
+                      <button type="submit" className="text-[12px] text-noir70 underline hover:text-rouge">Supprimer</button>
                     </form>
                   </td>
                 </tr>
@@ -182,7 +182,7 @@ export default async function Parametres() {
                       <td>
                         <form action={supprimerEtalement}>
                           <input type="hidden" name="buyid" value={e.buyid} />
-                          <button type="submit" className="text-[12px] text-rouge underline">Supprimer</button>
+                          <button type="submit" className="text-[12px] text-noir70 underline hover:text-rouge">Supprimer</button>
                         </form>
                       </td>
                     </tr>

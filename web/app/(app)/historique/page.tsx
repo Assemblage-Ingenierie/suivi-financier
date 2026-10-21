@@ -43,7 +43,7 @@ export default async function Historique() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <EnTete titre="Historique" exercice={exercice} dateArrete={dateArrete} />
+      <EnTete titre="Historique" exercice={exercice} dateArrete={dateArrete} clos={!enCours} />
 
       <h2>Exercices clos (plaquettes)</h2>
       <div className="defilement">

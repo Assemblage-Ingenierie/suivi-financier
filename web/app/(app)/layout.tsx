@@ -14,7 +14,7 @@ export default async function MiseEnPage({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex h-[var(--ai-header-height)] shrink-0 items-center gap-6 bg-gris-clair px-6">
+      <header className="flex h-[var(--ai-header-height)] shrink-0 items-center gap-6 border-b border-gris bg-gris-clair px-6">
         <Link href="/" className="shrink-0">
           <Image src="/marque/logo-rouge.png" alt="Assemblage ingénierie" width={128} height={40} priority />
         </Link>
@@ -23,26 +23,19 @@ export default async function MiseEnPage({ children }: LayoutProps<"/">) {
           <SelecteurExercice exercice={exercice} exercices={exercicesDisponibles()} />
           <span className="hidden text-[13px] text-noir70 lg:block">{utilisateur.nom}</span>
           <form action={seDeconnecter}>
-            <button type="submit" className="text-[13px] text-noir70 underline hover:text-rouge">
+            <button type="submit" className="text-[13px] text-noir70 underline hover:text-violet">
               Déconnexion
             </button>
           </form>
         </div>
       </header>
-      <div className="flex flex-1 flex-col md:flex-row">
-        <aside className="shrink-0 bg-violet md:w-[var(--ai-sidebar-width)]">
+      <div className="flex flex-1 flex-col md:flex-row md:bg-violet">
+        {/* Menu fixe pendant le défilement */}
+        <aside className="shrink-0 bg-violet md:sticky md:top-0 md:flex md:h-screen md:w-[var(--ai-sidebar-width)] md:flex-col">
           <Navigation alertes={bloquants} />
+          <Image src="/marque/sigle-rouge.png" alt="" width={28} height={40} className="mt-auto mb-6 ml-6 hidden opacity-60 md:block" />
         </aside>
-        <main className="relative min-w-0 flex-1 bg-white p-4 md:p-8">
-          {children}
-          <Image
-            src="/marque/sigle-rouge.png"
-            alt=""
-            width={36}
-            height={52}
-            className="pointer-events-none fixed right-6 bottom-6 opacity-20"
-          />
-        </main>
+        <main className="min-w-0 flex-1 bg-white p-4 pb-16 md:p-8">{children}</main>
       </div>
     </div>
   );
