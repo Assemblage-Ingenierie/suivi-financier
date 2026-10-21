@@ -1,0 +1,6 @@
+# Configuration Supabase CLI (utile seulement pour un futur déploiement en ligne de commande).
+# La fonction fin-sync vérifie elle-même la clé secrète « fin_sync » reçue dans l'en-tête apikey.
+project_id = "hhkofvbptnrtwbazftlm"
+
+[functions.fin-sync]
+verify_jwt = false

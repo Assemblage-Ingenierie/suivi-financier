@@ -1,0 +1,31 @@
+# Secrets : ne jamais versionner
+.env*
+!.env.example
+
+# Données financières sources (FEC, comptes annuels, listes d'immobilisations)
+FEC*
+*.pdf
+donnees/
+scripts/phase0/out/
+
+# Documents et chiffres confidentiels du cabinet : le dépôt est public, ils restent sur le poste
+PROMPT_suivi-financier.md
+docs/
+prive/
+scripts/phase2/seed_parametres.sql
+scripts/phase2/parametres_rejeu_2025_2026.sql
+.claude/settings.local.json
+
+# Dépendances et builds
+node_modules/
+.next/
+out/
+dist/
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Divers
+.DS_Store
+Thumbs.db
+*.log
