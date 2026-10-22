@@ -15,9 +15,6 @@ const CHAMPS_AFFAIRE = [
   'Affaire', 'Clef', 'Pôle', 'Etat interne', 'Contrat', 'Client', 'Marché PI', 'Frais GF', 'Frais Remboursable',
   'Type Frais', 'Date démarrage', 'Estim. date fin', 'Macro Affaire', 'Code MOA/Pays', 'Date de création',
 ];
-// Facturation prévue (cahier des charges 7.1.4) : un montant et l'exercice auquel il s'applique (choix « 26/27 »…).
-const CHAMP_PREVISION_MONTANT = 'Facturation prévue';
-const CHAMP_PREVISION_EXERCICE = 'Exercice facturation prévue';
 const CHAMPS_FACTURE = ['Facture n°', 'Total HT', 'Total TVA', 'Date facture', 'Annulé', 'Affaire liée', 'Client', "Date d'échéance"];
 const CHAMPS_TEMPS = ['Jour', 'Temps travaillé', 'Unité', 'Affaire (Link)'];
 
@@ -48,18 +45,16 @@ export async function syncAirtable(_opts: Options) {
   }
 
   // Ne demande que les champs qui existent encore (un champ renommé fait échouer toute la requête).
-  function champsDisponibles(table: string, voulus: string[], ex: { avertir(m: string): void }, optionnels: string[] = []) {
+  function champsDisponibles(table: string, voulus: string[], ex: { avertir(m: string): void }) {
     const existants = champsExistants.get(table);
     if (!existants) throw new Error(`table Airtable introuvable : ${table}`);
     const manquants = voulus.filter((c) => !existants.has(c));
     if (manquants.length) ex.avertir(`${table} : champs absents ${manquants.join(', ')}`);
-    return [...voulus.filter((c) => existants.has(c)), ...optionnels.filter((c) => existants.has(c))];
+    return voulus.filter((c) => existants.has(c));
   }
 
   await journaliser('airtable', 'affaires', {}, async (ex) => {
-    const champsPrevision = [CHAMP_PREVISION_MONTANT, CHAMP_PREVISION_EXERCICE];
-    const previsionDisponible = champsPrevision.every((c) => champsExistants.get('Affaire')?.has(c));
-    const recs = await lister('Affaire', champsDisponibles('Affaire', CHAMPS_AFFAIRE, ex, champsPrevision));
+    const recs = await lister('Affaire', champsDisponibles('Affaire', CHAMPS_AFFAIRE, ex));
     const n = await upsert('fin_raw_airtable_affaires', recs.map((r) => {
       const f = r.fields;
       return {
@@ -82,24 +77,6 @@ export async function syncAirtable(_opts: Options) {
       };
     }), 'record_id');
 
-    // Une ligne par affaire dont le montant ET l'exercice sont renseignés (0 est une valeur saisie : « rien de prévu »).
-    const previsions: Record<string, unknown>[] = [];
-    let sansExercice = 0;
-    for (const r of recs) {
-      const montant = nombre(r.fields[CHAMP_PREVISION_MONTANT]);
-      if (montant === null) continue;
-      const m = texte(r.fields[CHAMP_PREVISION_EXERCICE])?.match(/^(\d{2})\/(\d{2})$/);
-      if (!m) { sansExercice++; continue; }
-      previsions.push({
-        affaire_record_id: r.id, exercice: `20${m[1]}-20${m[2]}`, montant,
-        champ_source: `${CHAMP_PREVISION_MONTANT} (${m[0]})`, vu_le: ex.debut,
-      });
-    }
-    await upsert('fin_raw_airtable_previsions', previsions, 'affaire_record_id,exercice');
-    await supprimerNonRevus('fin_raw_airtable_previsions', ex.debut, { colonne: 'exercice', min: '0000', max: '9999' });
-    if (!previsionDisponible) ex.avertir(`champs « ${CHAMP_PREVISION_MONTANT} » et « ${CHAMP_PREVISION_EXERCICE} » absents de la table Affaire`);
-    else ex.avertir(`${previsions.length} prévisions de facturation lues`);
-    if (sansExercice) ex.avertir(`${sansExercice} affaires ont une facturation prévue sans exercice : ignorées`);
     return { recus: recs.length, enregistres: n, absents: await marquerAbsents('fin_raw_airtable_affaires', ex.debut) };
   });
 

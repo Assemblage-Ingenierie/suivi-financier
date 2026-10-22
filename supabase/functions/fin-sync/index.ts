@@ -2,11 +2,13 @@
 //
 // Appel : POST /functions/v1/fin-sync, en-tête `apikey` = clé secrète Supabase nommée « fin_sync »
 // (stockée dans Vault pour pg_cron). verify_jwt est désactivé : l'autorisation est vérifiée ici.
-// Corps JSON : { "source": "evoliz" | "payfit" | "airtable" | "toutes", ...options }
+// Corps JSON : { "source": "evoliz" | "payfit" | "airtable" | "toutes" | "alerte", ...options }
 //   evoliz   : date_min, date_max (AAAA-MM-JJ), ressources (liste)
 //   payfit   : mois (liste AAAA-MM) ou depuis (AAAA-MM)
+//   alerte   : surveillance et e-mail récapitulatif ; test (booléen) force l'envoi
 // La fonction répond immédiatement (202) et travaille en arrière-plan ; le résultat est dans fin_sync_log.
 import { db, Options, Source } from './common.ts';
+import { alerter } from './alerte.ts';
 import { syncAirtable } from './airtable.ts';
 import { syncEvoliz } from './evoliz.ts';
 import { syncPayfit } from './payfit.ts';
@@ -64,6 +66,13 @@ Deno.serve(async (req) => {
 
   const corps = await req.json().catch(() => ({})) as Options;
   const demande = (corps.source as string) ?? 'toutes';
+  if (demande === 'alerte') {
+    EdgeRuntime.waitUntil(alerter(corps));
+    return new Response(JSON.stringify({ accepte: true, sources: ['alerte'] }), {
+      status: 202,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
   const sources = (demande === 'toutes' ? Object.keys(SYNCHROS) : [demande]) as Source[];
   if (!sources.every((s) => s in SYNCHROS)) return new Response(`Source inconnue : ${demande}`, { status: 400 });
 

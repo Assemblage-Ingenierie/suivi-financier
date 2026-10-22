@@ -3,6 +3,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 
 export type Source = 'evoliz' | 'payfit' | 'airtable';
+// Sources du journal fin_sync_log : les synchronisations et la surveillance (alerte e-mail)
+export type SourceJournal = Source | 'alerte';
 export type Options = Record<string, unknown>;
 
 function cleSecrete(): string {
@@ -49,7 +51,7 @@ export class Execution {
   readonly debut = new Date().toISOString();
   private id?: number;
   private avertissements: string[] = [];
-  constructor(readonly source: Source, readonly ressource: string, readonly parametres: Options = {}) {}
+  constructor(readonly source: SourceJournal, readonly ressource: string, readonly parametres: Options = {}) {}
 
   async demarrer() {
     const { data, error } = await db
@@ -91,7 +93,7 @@ export class Execution {
 
 // Lance fn dans une exécution journalisée ; une erreur n'interrompt pas les ressources suivantes.
 export async function journaliser(
-  source: Source,
+  source: SourceJournal,
   ressource: string,
   parametres: Options,
   fn: (ex: Execution) => Promise<{ recus?: number; enregistres?: number; absents?: number }>,

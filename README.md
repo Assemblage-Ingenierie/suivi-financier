@@ -9,6 +9,8 @@ Le dépôt ne contient **aucune donnée financière ni aucun secret**.
 - Les clés d'API sont dans les secrets des Edge Functions et les variables d'environnement Vercel.
 - Le cahier des charges, les comptes rendus de phase et les paramètres chiffrés restent hors dépôt.
 
+Exploitation courante (tâches planifiées, alertes, gestes annuels) : voir [EXPLOITATION.md](EXPLOITATION.md).
+
 ## Organisation
 
 | Dossier | Contenu |
