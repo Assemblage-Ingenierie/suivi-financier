@@ -5,7 +5,7 @@ import { exigerAssocie } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { exerciceChoisi } from "@/lib/exercice";
 import { secret } from "@/lib/secrets";
-import { BASE_ID, CHAMP_DATE_FIN, TABLE_AFFAIRE } from "@/lib/airtable";
+import { BASE_ID, CHAMP_DATE_FIN, TABLE_AFFAIRE, compterAppelAirtable } from "@/lib/airtable";
 
 export type Retour = { ok: boolean; message: string } | null;
 
@@ -30,6 +30,7 @@ export async function enregistrerDateFin(_avant: Retour, formData: FormData): Pr
     return { ok: false, message: "Date invalide." };
   }
 
+  await compterAppelAirtable();
   const reponse = await fetch(`https://api.airtable.com/v0/${BASE_ID}/${TABLE_AFFAIRE}/${recordId}`, {
     method: "PATCH",
     headers: { Authorization: `Bearer ${secret("AIRTABLE_TOKEN_ECRITURE")}`, "Content-Type": "application/json" },

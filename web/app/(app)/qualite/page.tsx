@@ -4,6 +4,7 @@ import { qualite, table, type LigneQualite } from "@/lib/donnees";
 import { dateHeure, eur } from "@/lib/format";
 import { EnTete, Gravite } from "@/components/ui";
 import { verifierJetonEcriture } from "@/lib/airtable";
+import { CompteurApi } from "./compteur-api";
 
 type Sync = {
   id: number; source: string; ressource: string; debut: string; fin: string | null; statut: string;
@@ -157,6 +158,8 @@ export default async function Qualite() {
           </tbody>
         </table>
       </div>
+
+      <CompteurApi />
     </div>
   );
 }

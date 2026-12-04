@@ -7,7 +7,7 @@
 // Secrets Edge Function : GMAIL_USER (adresse d'envoi), GMAIL_APP_PASSWORD (mot de passe d'application
 // Google), ALERT_RECIPIENTS (facultatif, adresses séparées par des virgules).
 import nodemailer from 'npm:nodemailer@7.0.13';
-import { db, journaliser, Options, secret, Source } from './common.ts';
+import { compterAppel, db, enregistrerAppels, journaliser, Options, secret, Source } from './common.ts';
 
 const SOURCES: Source[] = ['evoliz', 'payfit', 'airtable'];
 const DESTINATAIRES_PAR_DEFAUT = 'clement@assemblage.net';
@@ -98,6 +98,7 @@ async function envoyer(anomalies: string[], test: boolean) {
     : `La surveillance du suivi financier a détecté ${anomalies.length > 1 ? 'des anomalies' : 'une anomalie'} :`;
   const pied = 'Ce message est envoyé chaque matin tant qu\'une anomalie persiste.';
 
+  compterAppel('gmail');
   await transport.sendMail({
     from: `Suivi financier <${utilisateur}>`,
     to: destinataires.join(', '),
@@ -125,4 +126,5 @@ export async function alerter(options: Options) {
     ex.avertir(`${anomalies.length} anomalie(s), e-mail envoyé à ${n} destinataire(s)`);
     return { recus: anomalies.length, enregistres: n };
   });
+  await enregistrerAppels();
 }

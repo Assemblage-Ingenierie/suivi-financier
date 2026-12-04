@@ -30,9 +30,30 @@ export function secret(nom: string): string {
 
 export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Compteur des appels aux API externes, par plateforme : chaque requête envoyée compte, reprises comprises.
+// Les totaux sont ajoutés à fin_compteur_api à la fin de chaque exécution (enregistrerAppels).
+export type Plateforme = 'evoliz' | 'payfit' | 'airtable' | 'gmail';
+const appels = new Map<Plateforme, number>();
+const PLATEFORMES: [RegExp, Plateforme][] = [[/evoliz\.io$/, 'evoliz'], [/payfit\.com$/, 'payfit'], [/airtable\.com$/, 'airtable']];
+
+export function compterAppel(plateforme: Plateforme) {
+  appels.set(plateforme, (appels.get(plateforme) ?? 0) + 1);
+}
+
+export async function enregistrerAppels() {
+  const lot = [...appels];
+  appels.clear();
+  for (const [plateforme, nb] of lot) {
+    const { error } = await db.rpc('fin_compter_appels', { p_plateforme: plateforme, p_origine: 'synchronisation', p_nb: nb });
+    if (error) console.error('fin_compter_appels :', error.message);
+  }
+}
+
 // Appel HTTP JSON avec reprise sur 429 et 5xx. Le message d'erreur ne contient jamais d'en-tête.
 export async function fetchJson(url: string, init: RequestInit, libelle: string, essais = 4): Promise<any> {
+  const plateforme = PLATEFORMES.find(([motif]) => motif.test(new URL(url).hostname))?.[1];
   for (let i = 1; ; i++) {
+    if (plateforme) compterAppel(plateforme);
     const res = await fetch(url, init);
     if ((res.status === 429 || res.status >= 500) && i < essais) {
       const attente = Number(res.headers.get('retry-after')) || 5 * i;

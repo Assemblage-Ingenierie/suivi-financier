@@ -7,7 +7,7 @@
 //   payfit   : mois (liste AAAA-MM) ou depuis (AAAA-MM)
 //   alerte   : surveillance et e-mail récapitulatif ; test (booléen) force l'envoi
 // La fonction répond immédiatement (202) et travaille en arrière-plan ; le résultat est dans fin_sync_log.
-import { db, Options, Source } from './common.ts';
+import { db, enregistrerAppels, Options, Source } from './common.ts';
 import { alerter } from './alerte.ts';
 import { syncAirtable } from './airtable.ts';
 import { syncEvoliz } from './evoliz.ts';
@@ -53,6 +53,8 @@ async function executer(source: Source, options: Options) {
     await db.from('fin_sync_log').insert({
       source, ressource: 'connexion', statut: 'erreur', fin: new Date().toISOString(), erreur: message.slice(0, 2000), parametres: options,
     });
+  } finally {
+    await enregistrerAppels();
   }
 }
 
