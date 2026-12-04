@@ -29,3 +29,6 @@ supabase/.branches/
 .DS_Store
 Thumbs.db
 *.log
+
+# Métadonnées Windows des fichiers téléchargés
+*Zone.Identifier
